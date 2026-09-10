@@ -15,3 +15,15 @@ Thumbs.db
 
 # Local output from the former scraper
 data/status.json
+
+# JavaScript dependencies and build output
+node_modules/
+dist/
+*.log
+
+# Firebase local data and private credentials
+.firebase/
+.env.*
+!.env.example
+*firebase-adminsdk*.json
+service-account*.json

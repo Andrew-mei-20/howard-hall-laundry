@@ -1,0 +1,18 @@
+{
+  "name": "@laundry/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/index.js",
+    "start": "node --env-file-if-exists=.env src/index.js",
+    "test": "node --test",
+    "firebase:check": "node --env-file-if-exists=.env scripts/check-firebase.js",
+    "snapshot:save": "node --env-file-if-exists=.env scripts/save-snapshot.js"
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.1",
+    "express": "^5.0.0",
+    "firebase-admin": "^14.3.0"
+  }
+}
