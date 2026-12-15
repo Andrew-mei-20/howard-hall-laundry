@@ -13,11 +13,13 @@
   "license": "MIT",
   "author": "andrew mei",
   "type": "module",
-  "main": "index.js",
+
+  "main": "dist/index.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "test": "node --test"
   },
   "dependencies": {
     "react": "^19.3.1",

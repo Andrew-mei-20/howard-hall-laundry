@@ -1,29 +1,35 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-env/
-venv/
-
-# Environment files
+﻿# Local secrets
 .env
-*.env
-
-# OS junk
-.DS_Store
-Thumbs.db
-
-# Local output from the former scraper
-data/status.json
-
-# JavaScript dependencies and build output
-node_modules/
-dist/
-*.log
-
-# Firebase local data and private credentials
-.firebase/
 .env.*
+*.env
 !.env.example
 *firebase-adminsdk*.json
 service-account*.json
+
+sample-response.json
+
+# Dependencies and generated files
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+dist/
+build/
+coverage/
+.cache/
+.vite/
+*.tsbuildinfo
+.firebase/
+firebase-export-*/
+*.log
+
+# Local editor settings
+.vscode/
+
+# Local tutoring notes
+/AGENTS.md
+/LEARNING_PROGRESS.md
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -1,5 +1,0 @@
-[33m2d34aff[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeat/react-node-migration[m[33m, [m[1;32mmain[m[33m)[m refactor code and reduce redundant code
-[33m1190325[m[33m ([m[1;31morigin/main[m[33m)[m implmented cache for website
-[33m82feaa7[m website with flask
-[33m4f068c7[m added script to call api directly
-[33m7741ce2[m added all machines
