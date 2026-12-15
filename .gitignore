@@ -27,3 +27,7 @@ dist/
 !.env.example
 *firebase-adminsdk*.json
 service-account*.json
+
+# Local tutoring notes
+/AGENTS.md
+/LEARNING_PROGRESS.md
