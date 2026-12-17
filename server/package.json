@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch src/index.ts",
     "start": "node --env-file-if-exists=.env src/index.ts",
-    "test": "node --test"
+    "test": "node --test",
+    "history:mock": "node --env-file-if-exists=.env src/mockHistory.ts"
   },
   "keywords": [],
   "author": "",

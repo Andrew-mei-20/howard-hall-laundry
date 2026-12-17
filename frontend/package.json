@@ -16,9 +16,9 @@
 
   "main": "dist/index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node --env-file-if-exists=.env dist/index.js",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview",
     "test": "node --test"
   },
   "dependencies": {
