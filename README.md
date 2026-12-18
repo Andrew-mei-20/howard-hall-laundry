@@ -29,7 +29,22 @@ Open the local URL printed by Vite, normally [localhost:5173](http://localhost:5
 
 1. `server/src/index.ts` calls `createProvider` once, then asks that provider for washers at startup. The same object serves `GET /washers` and `GET /dryers`. The existing `GET /status` health check is independent.
 2. Both providers implement `getMachines(type)` from `server/src/schemas/laundry.ts`. The Promise resolves to a room response with a `machines` array. The shared types describe the fields the UI uses. The wire response also includes room and location metadata, availability summaries, a license plate and a balance. Each group has its own summary, with the other group's counts zeroed as in the washer sample.
-3. Vite forwards the browser's `/api/washers` and `/api/dryers` requests to Express on port 3000. React refreshes once per minute. Only the small label reads the `X-Data-Source` response header. Machine rendering is identical for either source.
+3. Vite proxies the dashboard's `/api/washers?view=grouped` and `/api/dryers?view=grouped` requests to Express on port 3000. React refreshes once per minute. Only the small label reads the `X-Data-Source` response header. Machine rendering is identical for either source.
+
+## Availability rules
+
+`GET /washers?view=grouped` and `GET /dryers?view=grouped` return four arrays of complete machine records. Each record goes into exactly one array. Omit the query parameter for the original provider response and its raw summary.
+
+| Group | Required signals |
+| --- | --- |
+| `available` | Available, zero minutes, idle and no blocking reason |
+| `potentiallyAvailable` | Unavailable, zero minutes, mode idle, running or pressStart, and reason absent (null) or in-use |
+| `inUse` | Unavailable, running, reason in-use and positive time left |
+| `unverified` | Everything else, including offline machines, faults, missing service fields and conflicting signals |
+
+The first three groups accept `inService: true` or `inService: null`. An explicit null is neutral, so the other fields determine the group. A missing service field, `inService: false`, an offline status or a fault always sends the machine to `unverified`. The UI distinguishes unknown readings from reported faults.
+
+The dashboard and mock history count only `available`. A zero-minute timer can occur before a cycle starts or while laundry awaits pickup. The potentially available category is a hypothesis for future evaluation. Even an available reading describes a snapshot, and cached readings can be stale.
 
 ## Tune the simulation
 
@@ -46,7 +61,7 @@ Edit `server/.env` and restart the backend. Each numeric setting accepts integer
 
 Each free machine has a chance of a new load every minute. `demandAt` uses America/New_York local time, with quiet early mornings, busier afternoons, peak evenings and a 1.5× weekend multiplier. These are assumptions for exercising graphs. Change the probabilities in `mockOptions` or `demandAt` to experiment.
 
-A load takes one minute to start. After the cycle, pickup usually takes 1–4 minutes. One quarter of loads wait 10–45 minutes. A completed load still reports `in-use` with zero minutes remaining. Count only `available === true` as free. An occasional offline machine returns after 2–6 hours. `services/mockResponse.ts` converts those internal states to the sample's JSON format with synthetic identifiers.
+A load takes one minute to start. After the cycle, pickup usually takes 1–4 minutes. One quarter of loads wait 10–45 minutes. A completed load still reports `in-use` with zero minutes remaining. An occasional offline machine returns after 2–6 hours. `services/mockResponse.ts` converts those internal states to the sample's JSON format with synthetic identifiers.
 
 ## Generate mock history
 

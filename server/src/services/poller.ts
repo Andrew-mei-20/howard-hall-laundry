@@ -7,6 +7,7 @@ function isRoomResponse(data: unknown): data is RoomResponse {
             machine != null && (machine.type === "washer" || machine.type === "dryer")
             && typeof machine.stickerNumber === "number"
             && (machine.available === null || typeof machine.available === "boolean")
+            && (machine.inService == null || typeof machine.inService === "boolean")
             && typeof machine.mode === "string"
             && (machine.notAvailableReason === null || typeof machine.notAvailableReason === "string")
             && (machine.timeRemaining === null || typeof machine.timeRemaining === "number")

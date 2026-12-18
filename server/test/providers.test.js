@@ -4,6 +4,7 @@ import { Socket } from "node:net";
 import test from "node:test";
 import { createMockProvider, demandAt, mockOptions } from "../src/services/mock.ts";
 import { createProvider } from "../src/services/provider.ts";
+import { classifyMachine, groupMachines } from "../src/services/availability.ts";
 
 const urls = { WASHER_API_URL: "https://example.invalid/wash", DRYER_API_URL: "https://example.invalid/dry" };
 
@@ -52,7 +53,15 @@ test("startup, repeated HTTP reads and a simulated refresh failure never fetch u
     const first = await read("washers");
     assert.equal(first.headers.get("X-Data-Source"), "mock");
     assert.deepEqual(await first.json(), await (await read("washers")).json());
-    assert.equal((await read("dryers")).status, 200);
+    for (const path of ["washers", "dryers"]) {
+        const raw = await (await read(path)).json();
+        const response = await read(path + "?view=grouped");
+        assert.equal(response.status, 200);
+        assert.equal(response.headers.get("X-Data-Source"), "mock");
+        const groups = await response.json();
+        assert.deepEqual(groups, groupMachines(raw.machines));
+        assert.equal(Object.values(groups).flat().length, raw.machines.length);
+    }
     now += 300_000;
     const failure = t.mock.method(Intl.DateTimeFormat.prototype, "formatToParts", () => {
         throw new Error("simulation error");
@@ -75,11 +84,14 @@ test("timers, pickup delay and repair advance only with elapsed minutes", async 
         time += minutes * 60_000;
         return (await provider.getMachines("washer")).machines[0];
     }
-    assert.equal((await washerAfter(0)).available, true);
+    const idle = await washerAfter(0);
+    assert.equal(idle.available, true);
+    assert.equal(classifyMachine(idle), "available");
     roll = 0;
     assert.equal((await washerAfter(1)).mode, "pressStart");
     const running = await washerAfter(1);
     assert.equal(running.timeRemaining, 35);
+    assert.equal(classifyMachine(running), "inUse");
     assert.equal((await provider.getMachines("dryer")).machines[0].timeRemaining, 45);
     assert.deepEqual(await washerAfter(0), running);
     time += 500;
@@ -95,12 +107,14 @@ test("timers, pickup delay and repair advance only with elapsed minutes", async 
     assert.equal(done.timeRemaining, 0);
     assert.equal(done.notAvailableReason, "in-use");
     assert.equal(done.available, false);
+    assert.equal(classifyMachine(done), "potentiallyAvailable");
     assert.equal((await washerAfter(9)).available, false);
     assert.equal((await washerAfter(1)).available, true);
     options.outageChance = 1;
     const offline = await washerAfter(1);
     assert.equal(offline.notAvailableReason, "offline");
     assert.equal(offline.timeRemaining, null);
+    assert.equal(classifyMachine(offline), "unverified");
     assert.equal((await washerAfter(120)).available, true);
 });
 

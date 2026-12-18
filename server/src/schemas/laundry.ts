@@ -5,6 +5,7 @@ export interface Machine {
     type: MachineType;
     stickerNumber: number;
     available: boolean | null;
+    inService?: boolean | null;
     mode: string;
     notAvailableReason: string | null;
     timeRemaining: number | null;
@@ -12,6 +13,13 @@ export interface Machine {
 
 export interface RoomResponse {
     machines: Machine[];
+}
+
+export interface MachineGroups {
+    available: Machine[];
+    potentiallyAvailable: Machine[];
+    inUse: Machine[];
+    unverified: Machine[];
 }
 
 export interface LaundryProvider {

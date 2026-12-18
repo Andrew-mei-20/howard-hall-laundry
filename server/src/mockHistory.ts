@@ -1,4 +1,5 @@
 import { createMockProvider, mockOptions } from "./services/mock.ts";
+import { getAvailableMachines } from "./services/availability.ts";
 
 const days = Number(process.argv[2] ?? 7);
 if (!Number.isInteger(days) || days < 1 || days > 365) {
@@ -18,8 +19,8 @@ while (timestamp < end) {
     console.log(JSON.stringify({
         source: simulation.source,
         recordedAt: new Date(timestamp).toISOString(),
-        washersAvailable: washers.machines.filter(machine => machine.available === true).length,
-        dryersAvailable: dryers.machines.filter(machine => machine.available === true).length,
+        washersAvailable: getAvailableMachines(washers.machines).length,
+        dryersAvailable: getAvailableMachines(dryers.machines).length,
         totalWashers: options.counts.washer,
         totalDryers: options.counts.dryer
     }));

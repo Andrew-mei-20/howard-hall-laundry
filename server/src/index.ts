@@ -1,5 +1,6 @@
 import express from "express";
 import { createProvider } from "./services/provider.ts";
+import { groupMachines } from "./services/availability.ts";
 
 const app = express();
 const PORT = Number(process.env.PORT ?? 3000);
@@ -15,7 +16,8 @@ for (const type of ["washer", "dryer"] as const) {
         res.set("Cache-Control", "no-store");
         try {
             const data = await provider.getMachines(type);
-            res.status(200).json(data);
+            const result = req.query.view === "grouped" ? groupMachines(data.machines) : data;
+            res.status(200).json(result);
         } catch (error) {
             console.error(error);
             res.status(503).json({ error: `unable to retrieve ${type} data` });

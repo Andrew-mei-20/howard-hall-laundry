@@ -52,3 +52,8 @@ main li.available {
   color: #095846;
   background: #def6eb;
 }
+
+main li.potentiallyAvailable {
+  color: #79500a;
+  background: #fff1cf;
+}

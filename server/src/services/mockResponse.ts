@@ -22,7 +22,7 @@ function machineResponse({ type, number, phase, minutes }: SimulatedMachine) {
         doorClosed: phase === "running" || phase === "completed",
         available,
         notAvailableReason: offline ? "offline" : available ? null : "in-use",
-        inService: offline ? false : null, freePlay: true,
+        inService: !offline, freePlay: true,
         mode: offline || available ? "idle" : phase === "loading" ? "pressStart" : "running",
         display: null,
         // Completed laundry still occupies the machine until pickup.
